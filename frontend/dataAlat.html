@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Alat</title>
+    <link href="./src/output.css" rel="stylesheet">
+
+    
+</head>
+
+<body class="bg-amber-50 text">
+        <header class="bg-red-900 text-white p-5 shadow-lg">
+            <h2 class="text-4xl font-bold text-grey-800">Peminjaman Alat</h2>
+        </header>
+
+   <nav class="sidebar">
+       
+        <a class="active rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataAlat.html">Alat</a>
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataKategori.html">Kategori</a>
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="peminjaman.html">Peminjaman</a>
+    </nav>
+
+    <main class="min-h-screen bg-gray-100 p-6">
+
+        <section class="rounded-lg bg-white p-6 shadow">
+          
+            <div class="mb-4 flex items-center justify-between"> 
+                <h1 class="text-xl font-bold mb-4">Daftar Alat</h1>
+                <a class="rounded-lg bg-red-800 px-4 py-2 text-white 
+                hover:bg-red-700" href="tambah-alat.html">
+                    + Tambah Alat
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-grey-300">
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Alat</th>
+                            <th>Kategori</th>
+                            <th>Stok</th>
+                            <th>Kondisi</th>
+                            <th>Lokasi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alat-list" class="divide-y divide-gray-200">
+                          <tr>
+                            <td colspan="4" class="py-4 px-6 text-center text-gray-200">Memuat data produk...</td>
+                        </tr> 
+                    </tbody>  
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <main id="halamanEdit" class="hidden min-h-screen bg-gray-100 p-6">
+    <section class="rounded-lg bg-white p-6 shadow">
+
+        <h1 class="text-xl font-bold mb-4">Edit Data Alat</h1>
+
+        <form id="formEdit" class="space-y-4">
+
+            <div>
+                <label>Nama Alat</label>
+                <input id="editNama" type="text"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Kategori</label>
+                <select id="editKategori"
+                    class="w-full border rounded-lg p-2" required>
+                </select>
+            </div>
+
+            <div>
+                <label>Stok</label>
+                <input id="editStok" type="number"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Kondisi</label>
+                <input id="editKondisi" type="text"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Lokasi</label>
+                <input id="editLokasi" type="text"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <button type="submit"
+                class="bg-red-900 text-white px-4 py-2 rounded-lg">
+                Simpan
+            </button>
+
+            <button type="button"
+                onclick="location.href='dataAlat.html'"
+                class="bg-red-900 text-white px-4 py-2 rounded-lg">
+                Kembali
+            </button>
+
+        </form>
+    </section>
+</main>
+
+    <script>
+
+        let alat = [];
+
+        async function reload_alat() {
+            alat = await (await fetch("http://localhost:3000/api/alat")).json();
+        }
+
+        async function tampil() {
+            await reload_alat()
+
+            document.getElementById("alat-list").innerHTML =
+                alat.map((alat, i) => `
+
+    <tr>
+        
+        <td>${i + 1}</td>
+        <td>${alat.nama_alat}</td>
+        <td>${alat.nama_kategori}</td>
+        <td>${alat.stok}</td>
+        <td>${alat.kondisi}</td>
+        <td>${alat.lokasi}</td>
+
+        <td>
+            <div class="mt-4">
+            <a class="rounded-xl bg-red-900 px-3 py-1 text-white
+                hover:bg-red-700"
+            href="dataAlat.html?edit=${alat.id_alat}">
+            Edit
+            </a>
+
+            <button class="rounded-xl bg-red-900 px-3 py-1 text-white
+                hover:bg-red-700"
+            onclick="hapus(${alat.id_alat})">
+            Hapus
+            </button>
+            </div>
+        </td>
+    </tr>
+    `).join("");
+
+        }
+ 
+async function hapus(id) {
+    if (!confirm("Yakin ingin menghapus alat ini?")) return;
+
+    try {
+        const response = await fetch(
+            `http://localhost:3000/api/alat/${id}`,
+            { method: "DELETE" }
+        );
+
+        const hasil = await response.json();
+
+        if (!response.ok) {
+            alert(hasil.message);
+            return;
+        }
+
+        alert(hasil.message);
+        tampil();
+
+    } catch (error) {
+        console.error(error);
+        alert("Gagal menghubungi server!");
+    }
+}
+        
+async function bukaEdit(id) {
+    try {
+        const response = await fetch(
+            `http://localhost:3000/api/alat/${id}`
+        );
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Gagal mengambil data");
+        }
+
+        const resKategori = await fetch(
+            "http://localhost:3000/api/kategori_alat"
+        );
+
+        const kategori = await resKategori.json();
+        document.getElementById("editKategori").innerHTML =
+            kategori.map(k => `
+                <option value="${k.id_kategori}">
+                    ${k.nama_kategori}
+                </option>
+            `).join("");
+
+        document.getElementById("editNama").value = data.nama_alat;
+        document.getElementById("editKategori").value = data.id_kategori;
+        document.getElementById("editStok").value = data.stok;
+        document.getElementById("editKondisi").value = data.kondisi;
+        document.getElementById("editLokasi").value = data.lokasi;
+
+        document.querySelector("main").classList.add("hidden");
+        document.getElementById("halamanEdit").classList.remove("hidden");
+
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
+}
+
+document.getElementById("formEdit").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const id = new URLSearchParams(window.location.search).get("edit");
+
+    const data = {
+        nama_alat: document.getElementById("editNama").value,
+        id_kategori: Number(document.getElementById("editKategori").value),
+        stok: Number(document.getElementById("editStok").value),
+        kondisi: document.getElementById("editKondisi").value,
+        lokasi: document.getElementById("editLokasi").value
+    };
+
+    try {
+        const response = await fetch(
+            `http://localhost:3000/api/alat/${id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        const hasil = await response.json();
+        if (!response.ok) {
+            throw new Error(hasil.message || "Gagal mengubah data");
+        }
+        alert("Data alat berhasil diperbarui!");
+        location.href = "dataAlat.html";
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+const idEdit = new URLSearchParams(window.location.search).get("edit");
+if (idEdit) {
+    bukaEdit(idEdit); 
+} else {
+    tampil();
+}
+
+        tampil();
+
+    </script>
+    
+</body>
+
+</html>

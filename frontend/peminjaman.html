@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peminjaman</title>
+<link href="./src/output.css" rel="stylesheet">
+
+</head>
+<body class="bg-amber-50 text">
+
+<header class="bg-red-900 text-white p-5 shadow-lg">
+    <h2 class="text-4xl font-bold text-grey-800">Peminjaman Alat</h2>
+</header>
+
+<nav class="sidebar">
+       
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataAlat.html">Alat</a>
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataKategori.html">Kategori</a>
+        <a class="active rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="peminjaman.html">Peminjaman</a>
+    </nav>
+
+<main class="min-h-screen bg-gray-100 p-6">
+
+<section class="rounded-lg bg-white p-6 shadow">
+
+<div class="mb-4 flex items-center justify-between">
+   <h1 class="text-xl font-bold mb-4">Daftar Peminjam</h1>
+    <a class="rounded-lg d-lg bg-red-900 px-4 py-2 text-white
+                hover:bg-red-700" href="tambah-peminjaman.html">
+        + Tambah Peminjaman
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-grey-300">
+<tr>
+    <th>No</th>
+    <th>Nama Peminjam</th>
+    <th>Nama Alat</th>
+    <th>Kelas</th>
+    <th>Tanggal Pinjam</th>
+    <th>Tanggal Kembali</th>
+    <th>Jumlah</th>
+    <th>Status</th>
+    <th>Aksi</th>
+</tr>
+</thead>
+
+       <tbody id="peminjaman-list" class="divide-y divide-gray-200">
+            <tr>
+                <td colspan="4" class="py-4 px-6 text-center text-gray-200">Memuat data peminjaman...</td>
+            </tr> 
+        </tbody>  
+</table>
+</div>
+
+</section>
+</main>
+
+<main id="halamanEdit" class="hidden min-h-screen bg-gray-100 p-6">
+    <section class="rounded-lg bg-white p-6 shadow">
+
+        <h1 class="text-xl font-bold mb-4">Edit Peminjaman</h1>
+
+        <form id="formEdit" class="space-y-4">
+
+            <div>
+                <label>Nama Peminjam</label>
+                <input id="editNama" type="text"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Nama Alat</label>
+                <select id="editAlat"
+                    class="w-full border rounded-lg p-2" required>
+                </select>
+            </div>
+
+            <div>
+                <label>Kelas</label>
+                <input id="editKelas" type="text"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Tanggal Pinjam</label>
+                <input id="editTanggalPinjam" type="date"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Tanggal Kembali</label>
+                <input id="editTanggalKembali" type="date"
+                    class="w-full border rounded-lg p-2">
+            </div>
+
+            <div>
+                <label>Jumlah</label>
+                <input id="editJumlah" type="number"
+                    class="w-full border rounded-lg p-2" required>
+            </div>
+
+            <div>
+                <label>Status</label>
+                <select id="editStatus"
+                    class="w-full border rounded-lg p-2">
+                    <option value="Dipinjam">Dipinjam</option>
+                    <option value="Dikembalikan">Dikembalikan</option>
+                    <option value="Terlambat">Terlambat</option>
+                </select>
+            </div>
+
+            <button type="submit"
+                class="bg-red-900 text-white px-4 py-2 rounded-lg">
+                Simpan Perubahan
+            </button>
+
+            <button type="button"
+                onclick="location.href='peminjaman.html'"
+                class="bg-red-900 text-white px-4 py-2 rounded-lg">
+                Kembali
+            </button>
+
+        </form>
+    </section>
+</main>
+
+<script>
+let peminjaman = [];
+let alat = [];
+
+async function reload_peminjaman() {
+            peminjaman = await (await fetch("http://localhost:3000/api/peminjaman")).json();
+        }
+
+ async function reload_alat() {
+            alat = await (await fetch("http://localhost:3000/api/alat")).json();
+        }
+ 
+ async function  tampil() {
+    await reload_peminjaman();
+    await reload_alat();
+
+    document.getElementById("peminjaman-list").innerHTML =
+        peminjaman.map((peminjaman, i) => {
+
+            const tanggalPinjam = peminjaman.tanggal_pinjam
+                ? String(peminjaman.tanggal_pinjam).slice(0, 10)
+                : "-";
+
+            const tanggalKembali = peminjaman.tanggal_kembali
+                ? String(peminjaman.tanggal_kembali).slice(0, 10)
+                : "-";
+
+            return `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${peminjaman.nama_peminjam}</td>
+                <td>${peminjaman.nama_alat}</td>
+                <td>${peminjaman.kelas}</td>
+                <td>${tanggalPinjam}</td>
+                <td>${tanggalKembali}</td>
+                <td>${peminjaman.jumlah}</td>
+                <td>${peminjaman.status}</td>
+                <td>
+                    <div class="mt-4">
+                        <a class="rounded-lg bg-red-900 px-2 py-1 text-white hover:bg-red-700"
+                           href="peminjaman.html?edit=${peminjaman.id_peminjaman}">
+                            Edit
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            `;
+        }).join("");
+}
+
+async function kembalikan(id) {
+
+    let data = peminjaman.find(peminjaman => peminjaman.id == id); 
+    if (!data || data.status == "Dikembalikan") return;
+    if (!confirm("Konfirmasi pengembalian alat?")) return;
+
+    let alat = JSON.parse(localStorage.getItem("alat")) || [];
+
+    let barang = alat.find(alat => alat.id == data.alatId);
+    if (barang) {
+        barang.stok = Number(barang.stok) + Number(data.jumlah);
+    }
+    data.status = "Dikembalikan";
+
+    localStorage.setItem("alat", JSON.stringify(alat));
+    localStorage.setItem("peminjaman", JSON.stringify(peminjaman));
+
+    alert("Alat berhasil dikembalikan!");
+tampil();
+    
+}
+
+async function bukaEdit(id) {
+    try {
+        const response = await fetch(`http://localhost:3000/api/peminjaman/${id}`
+);
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Gagal mengambil data");
+        }
+
+        const responseAlat = await fetch("http://localhost:3000/api/alat");
+
+         const daftarAlat = await responseAlat.json();
+        document.getElementById("editAlat").innerHTML =
+            daftarAlat.map(a => `
+                <option value="${a.id_alat}">
+                    ${a.nama_alat}
+                </option>
+            `).join("");
+
+        document.getElementById("editNama").value = data.nama_peminjam;
+        document.getElementById("editAlat").value = data.id_alat;
+        document.getElementById("editKelas").value = data.kelas;
+        document.getElementById("editTanggalPinjam").value = String(data.tanggal_pinjam).slice(0, 10);
+        document.getElementById("editTanggalKembali").value = data.tanggal_kembali ? String(data.tanggal_kembali).slice(0, 10) : "";
+        document.getElementById("editJumlah").value = data.jumlah;
+        document.getElementById("editStatus").value = data.status;
+
+        document.querySelector("main").classList.add("hidden");
+        document.getElementById("halamanEdit").classList.remove("hidden");
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+document.getElementById("formEdit").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const id = new URLSearchParams(window.location.search).get("edit");
+
+    const data = {
+        nama_peminjam: document.getElementById("editNama").value,
+        id_alat: Number(document.getElementById("editAlat").value),
+        kelas: document.getElementById("editKelas").value,
+        tanggal_pinjam: document.getElementById("editTanggalPinjam").value,
+        tanggal_kembali: document.getElementById("editTanggalKembali").value || "",
+        jumlah: Number(document.getElementById("editJumlah").value),
+        status: document.getElementById("editStatus").value
+    };
+
+    try {
+        const response = await fetch(
+            `http://localhost:3000/api/peminjaman/${id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        const hasil = await response.json();
+
+        if (!response.ok) {
+            throw new Error(hasil.message || "Gagal mengubah peminjaman");
+        }
+
+        alert("Data peminjaman berhasil diperbarui!");
+        location.href = "peminjaman.html";
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+});
+
+const idEdit = new
+URLSearchParams(window.location.search).get("edit");
+if(idEdit){
+bukaEdit(idEdit);
+} else {
+    tampil();
+}
+tampil();
+</script>
+
+</body>
+</html>

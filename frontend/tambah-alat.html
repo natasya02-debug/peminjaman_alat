@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tambah Alat</title>
+<link href="./src/output.css" rel="stylesheet">
+</head>
+<body>
+
+<main class="min-h-screen bg-gray-100 p-6">
+
+<header class="mb-4">
+    <h2 class="text-2xl font-bold text-grey-800">Tambah Alat</h2>
+</header>
+
+<section class="rounded-lg bg-white p-6 shadow">
+
+<form id="formAlat">
+
+    <label class="font-semibold block mb-2">Nama Alat</label>
+    <input type="text" id="nama_alat" required class="w-full border rounded-lg" >
+
+    <label class="font-semibold block mb-2">Kategori</label>
+    <select id="kategori_alat" required class="w-full border rounded-lg">
+     <option value="">Pilih Kategori</option>
+        <option>Komputer & Jaringan</option>
+        <option>Multimedia</option>
+        <option>Elektronika</option>
+    </select>
+
+    <label class="font-semibold block mb-2">Stok</label>
+    <input type="number" id="stok" min="0" required class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Kondisi</label>
+    <select id="kondisi" required class="w-full border rounded-lg">
+        <option value="">Pilih Kondisi</option>
+        <option>Baik</option>
+        <option>Rusak Ringan</option>
+        <option>Rusak Berat</option>
+    </select>
+
+    <label class="font-semibold block mb-2">Lokasi</label>
+    <input type="text" id="lokasi" required class="w-full border rounded-lg">
+    
+    <div class="mt-5">
+    <button type="submit" class="rounded-lg bg-red-900 px-4 py-2 text-white
+                hover:bg-red-700">Simpan</button>
+    <a href="dataAlat.html" class="rounded-lg bg-red-900 px-4 py-2 text-white
+                hover:bg-red-700">Batal</a>
+    </div>
+    
+</form>
+
+</section>
+</main>
+
+<script>
+const API = "http://localhost:3000/api";
+
+async function loadKategori() {
+    try {
+        const response = await fetch(`${API}/kategori_alat`);
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil kategori");
+        }
+
+        const kategori = await response.json();
+
+        document.getElementById("kategori_alat").innerHTML =
+            '<option value="">Pilih Kategori</option>' +
+            kategori.map(k => `
+                <option value="${k.id_kategori}">
+                    ${k.nama_kategori}
+                </option>
+            `).join("");
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+document.getElementById("formAlat").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        nama_alat: document.getElementById("nama_alat").value.trim(),
+        id_kategori: Number(document.getElementById("kategori_alat").value),
+        stok: Number(document.getElementById("stok").value),
+        kondisi: document.getElementById("kondisi").value,
+        lokasi: document.getElementById("lokasi").value.trim()
+    };
+
+    try {
+        const response = await fetch(`${API}/alat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const hasil = await response.json();
+
+        if (!response.ok) {
+            throw new Error(hasil.message || "Gagal menyimpan alat");
+        }
+
+        alert("Alat berhasil ditambahkan!");
+
+        window.location.href = "dataAlat.html";
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+});
+
+loadKategori();
+</script>
+
+</body>
+</html>

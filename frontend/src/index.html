@@ -1,0 +1,1321 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+        html {
+            scroll-behavior: smooth
+        }
+
+       
+
+        .page-section,
+        .dashboard-section {
+            display: none
+        }
+
+        .page-section.active,
+        .dashboard-section.active {
+            display: block
+        }
+
+        .menu-active {
+            background: #92400e;
+            color: white
+        }
+
+        .dashboard-menu.menu-active:hover {
+            background: #92400e !important;
+            color: white !important
+        }
+
+        .sidebar {
+            min-height: calc(100vh - 110px)
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                min-height: auto
+            }
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-gray-800">
+
+    <header class="relative bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-lg">
+        <div class="text-center py-4 px-6">
+            <h1 class="text-2xl font-bold">FreshFood Store</h1>
+            <p class="mt-1 text-sm text-amber-100">Real Food Sehat Setiap Hari</p>
+        </div>
+
+        <div id="authButtons" class="absolute right-5 top-4 flex gap-2">
+            <button onclick="showLogin()"
+                class="bg-white text-amber-800 px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-gray-100">Login</button>
+            <button onclick="showRegister()"
+                class="border border-white px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-amber-700">Register</button>
+        </div>
+
+        <div id="userHeader" class="hidden absolute right-5 top-4 items-center gap-2">
+            <span id="headerNama" class="text-sm font-semibold"></span>
+            <span id="headerRole" class="text-xs bg-white/20 px-2 py-1 rounded"></span>
+            <button onclick="logout()"
+                class="bg-white text-amber-800 px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-gray-100">Logout</button>
+        </div>
+    </header>
+
+    <section id="mainPage" class="page-section active">
+        <div class="flex flex-col md:flex-row min-h-screen">
+
+            <aside class="sidebar w-full md:w-64 bg-white border-r p-4 shadow-sm">
+                <p class="text-xs font-bold text-gray-400 uppercase mb-3">MENU UTAMA</p>
+
+                <button onclick="dashboardMenu('dashboard')" id="menuDashboard"
+                    class="dashboard-menu menu-active w-full text-left px-4 py-3 rounded-lg font-semibold mb-1">🏠
+                    Dashboard</button>
+                <button onclick="dashboardMenu('produk')" id="menuProduk"
+                    class="dashboard-menu w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">📦
+                    Produk</button>
+                <button onclick="dashboardMenu('kategori')" id="menuKategori"
+                    class="dashboard-menu admin-only w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">🗂️
+                    Kategori</button>
+                <button onclick="dashboardMenu('transaksi')" id="menuTransaksi"
+                    class="dashboard-menu admin-only w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">🛒
+                    Transaksi</button>
+                <button onclick="dashboardMenu('profil')" id="menuProfil"
+                    class="dashboard-menu w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">👤
+                    Profil</button>
+                <button onclick="dashboardMenu('pengguna')" id="menuPengguna"
+                    class="dashboard-menu admin-only w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">👥
+                    Kelola Pengguna</button>
+                <button onclick="dashboardMenu('laporan')" id="menuLaporan"
+                    class="dashboard-menu admin-only w-full text-left px-4 py-3 rounded-lg font-semibold mb-1 hover:bg-amber-100">📊
+                    Laporan</button>
+            </aside>
+
+            <main class="flex-1">
+
+                <div id="dashboardContent" class="dashboard-section active bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Dashboard</h1>
+
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-amber-600">
+                            <p class="text-gray-500">Total Produk</p>
+                            <p id="statProduk" class="text-3xl font-bold mt-2 text-amber-700">0</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-green-600">
+                            <p class="text-gray-500">Total Kategori</p>
+                            <p id="statKategori" class="text-3xl font-bold mt-2 text-green-700">0</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-blue-600">
+                            <p class="text-gray-500">Total Pengguna</p>
+                            <p id="statPengguna" class="text-3xl font-bold mt-2 text-blue-700">0</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-orange-600">
+                            <p class="text-gray-500">Status Toko</p>
+                            <p class="text-xl font-bold mt-2 text-orange-700">Aktif</p>
+                        </div>
+
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow p-6 mt-7">
+                        <h2 class="text-xl font-bold mb-3">Selamat Datang 👋</h2>
+                        <p id="welcomeText" class="text-gray-600">Selamat datang di Dashboard FreshFood Store.</p>
+                    </div>
+                </div>
+
+                <div id="produkContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-3xl font-bold">Produk</h1>
+                            <p class="text-gray-500 mt-1">Daftar produk FreshFood Store</p>
+                        </div>
+                        <button onclick="dashboardMenu('tambahProduk')"
+                            class="admin-only bg-amber-700 hover:bg-amber-800 text-white px-5 py-3 rounded-lg font-bold">+
+                            Tambah Produk</button>
+                    </div>
+
+                    <div id="produkAdmin" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <div id="tambahProdukContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 id="judulProdukForm" class="text-3xl font-bold mb-7">Tambah Produk</h1>
+
+                    <form onsubmit="simpanProduk(event)" class="bg-white rounded-xl shadow p-6 max-w-2xl">
+                        <input type="hidden" id="editProdukId">
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Nama Produk</label>
+                            <input type="text" id="namaProduk" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Jumlah / Stock</label>
+                            <input type="number" id="jumlahProduk" min="0" required
+                                class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Harga</label>
+                            <input type="number" id="hargaProduk" min="0" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Kategori</label>
+                            <select id="kategoriProduk" required class="w-full border rounded-lg p-3"></select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="font-semibold block mb-2">URL Gambar Produk</label>
+                            <input type="url" id="gambarProduk" required placeholder="https://..."
+                                class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button type="submit" class="bg-amber-700 text-white px-6 py-3 rounded-lg font-bold">Simpan
+                                Produk</button>
+                            <button type="button" onclick="dashboardMenu('produk')"
+                                class="border px-6 py-3 rounded-lg">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="kategoriContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h1 class="text-3xl font-bold">Kelola Kategori</h1>
+                        <button onclick="dashboardMenu('tambahKategori')"
+                            class="bg-amber-700 text-white px-5 py-3 rounded-lg font-bold">+ Tambah Kategori</button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-300">
+                                <tr>
+                                    <th class="p-3">No</th>
+                                    <th class="p-3">Nama Kategori</th>
+                                    <th class="p-3">Deskripsi</th>
+                                    <th class="p-3">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kategoriTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tambahKategoriContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 id="judulKategoriForm" class="text-3xl font-bold mb-7">Tambah Kategori</h1>
+
+                    <form onsubmit="simpanKategori(event)" class="bg-white rounded-xl shadow p-6 max-w-xl">
+                        <input type="hidden" id="editKategoriId">
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Nama Kategori</label>
+                            <input type="text" id="namaKategori" required placeholder="Contoh: Makanan Sehat"
+                                class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="font-semibold block mb-2">Deskripsi</label>
+                            <textarea id="deskripsiKategori" rows="4" required
+                                class="w-full border rounded-lg p-3"></textarea>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button type="submit" class="bg-amber-700 text-white px-6 py-3 rounded-lg font-bold">Simpan
+                                Kategori</button>
+                            <button type="button" onclick="dashboardMenu('kategori')"
+                                class="border px-6 py-3 rounded-lg">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="transaksiContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Data Transaksi</h1>
+
+                    <div class="bg-white rounded-xl shadow overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-amber-700 text-white">
+                                <tr>
+                                    <th class="p-3">No</th>
+                                    <th class="p-3">Tanggal</th>
+                                    <th class="p-3">Customer</th>
+                                    <th class="p-3">Produk</th>
+                                    <th class="p-3">Harga</th>
+                                    <th class="p-3">Jumlah</th>
+                                    <th class="p-3">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaksiTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="profilContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Kelola Profil</h1>
+
+                    <form onsubmit="simpanProfil(event)" class="bg-white rounded-xl shadow p-6 max-w-2xl">
+
+                        <div class="mb-5">
+                            <label class="block font-semibold mb-2">Nama Lengkap</label>
+                            <input type="text" id="profilNama" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="block font-semibold mb-2">E-mail</label>
+                            <input type="email" id="profilEmail" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="block font-semibold mb-2">No. HP</label>
+                            <input type="text" id="profilHp" class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="block font-semibold mb-2">Alamat</label>
+                            <textarea id="profilAlamat" rows="3" class="w-full border rounded-lg p-3"></textarea>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block font-semibold mb-2">Ganti Password</label>
+                            <input type="password" id="profilPassword" minlength="6"
+                                placeholder="Kosongkan jika tidak diganti" class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <button type="submit" class="bg-amber-700 text-white px-6 py-3 rounded-lg font-bold">Simpan
+                            Profil</button>
+                    </form>
+                </div>
+
+                <div id="penggunaContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Kelola Pengguna</h1>
+
+                    <div class="bg-white rounded-xl shadow overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-blue-700 text-white">
+                                <tr>
+                                    <th class="p-3">No</th>
+                                    <th class="p-3">Nama</th>
+                                    <th class="p-3">Email</th>
+                                    <th class="p-3">Role</th>
+                                    <th class="p-3">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="penggunaTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="editPenggunaContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Edit Pengguna</h1>
+
+                    <form onsubmit="simpanPengguna(event)" class="bg-white rounded-xl shadow p-6 max-w-xl">
+                        <input type="hidden" id="editPenggunaId">
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Nama</label>
+                            <input type="text" id="editPenggunaNama" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Email</label>
+                            <input type="email" id="editPenggunaEmail" required class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="font-semibold block mb-2">Role</label>
+                            <select id="editPenggunaRole" class="w-full border rounded-lg p-3">
+                                <option value="Customer">Customer</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="font-semibold block mb-2">Password Baru</label>
+                            <input type="password" id="editPenggunaPassword" minlength="6"
+                                placeholder="Kosongkan jika tidak diganti" class="w-full border rounded-lg p-3">
+                        </div>
+
+                        <div class="flex gap-3">
+                            <button type="submit"
+                                class="bg-blue-700 text-white px-6 py-3 rounded-lg font-bold">Simpan</button>
+                            <button type="button" onclick="dashboardMenu('pengguna')"
+                                class="border px-6 py-3 rounded-lg">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="laporanContent" class="dashboard-section bg-gray-100 min-h-screen p-5 md:p-8">
+                    <h1 class="text-3xl font-bold mb-7">Laporan</h1>
+
+                    <div class="grid md:grid-cols-3 gap-5 mb-7">
+
+                        <div class="bg-white rounded-xl shadow p-5">
+                            <p class="text-gray-500">Total Transaksi</p>
+                            <p id="laporanTransaksi" class="text-3xl font-bold text-amber-700 mt-2">0</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow p-5">
+                            <p class="text-gray-500">Produk Terjual</p>
+                            <p id="laporanProduk" class="text-3xl font-bold text-blue-700 mt-2">0</p>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow p-5">
+                            <p class="text-gray-500">Total Pendapatan</p>
+                            <p id="laporanPendapatan" class="text-3xl font-bold text-green-700 mt-2">Rp0</p>
+                        </div>
+
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow p-6">
+                        <h2 class="text-xl font-bold text-amber-800 mb-5">📦 Stock Produk</h2>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-amber-100">
+                                    <tr>
+                                        <th class="p-3">No</th>
+                                        <th class="p-3">Produk</th>
+                                        <th class="p-3">Kategori</th>
+                                        <th class="p-3">Stock</th>
+                                        <th class="p-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stockTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </section>
+
+    <div id="loginModal" class="hidden fixed inset-0 modal-bg z-50 items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8">
+
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-amber-800">Login</h2>
+                <p class="text-gray-500 mt-1">Masuk ke akun FreshFood Store</p>
+            </div>
+
+            <form onsubmit="login(event)">
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Masukkan email"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Password</label>
+                    <input type="password" id="loginPassword" minlength="6" required placeholder="Minimal 6 karakter"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <p id="loginError" class="text-red-600 text-sm text-center mb-4"></p>
+
+                <button type="submit"
+                    class="w-full bg-amber-700 hover:bg-amber-800 text-white py-3 rounded-lg font-bold">Login</button>
+            </form>
+
+            <p class="text-center mt-5">
+                Belum punya akun?
+                <button onclick="switchToRegister()" class="text-amber-700 font-bold">Register</button>
+            </p>
+
+            <button onclick="closeLogin()" class="w-full mt-3 border py-2.5 rounded-lg">Tutup</button>
+        </div>
+    </div>
+
+    <div id="registerModal" class="hidden fixed inset-0 modal-bg z-50 items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-7 max-h-[92vh] overflow-y-auto">
+
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-amber-800">Register</h2>
+                <p class="text-gray-500 mt-1">Buat akun Customer</p>
+            </div>
+
+            <form onsubmit="register(event)">
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Nama Lengkap</label>
+                    <input type="text" id="registerName" required class="w-full border rounded-lg p-3">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Email</label>
+                    <input type="email" id="registerEmail" required placeholder="contoh@gmail.com"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Tanggal Lahir</label>
+                    <input type="text" id="birthDate" required placeholder="Contoh: 20/07/2007"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Alamat</label>
+                    <textarea id="registerAddress" rows="3" required class="w-full border rounded-lg p-3"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Password</label>
+                    <input type="password" id="registerPassword" minlength="6" required placeholder="Minimal 6 karakter"
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <div class="mb-5">
+                    <label class="block font-semibold mb-2">Konfirmasi Password</label>
+                    <input type="password" id="confirmPassword" minlength="6" required
+                        class="w-full border rounded-lg p-3">
+                </div>
+
+                <p id="registerError" class="text-red-600 text-sm text-center mb-4"></p>
+
+                <button type="submit" class="w-full bg-amber-700 text-white py-3 rounded-lg font-bold">Register</button>
+            </form>
+
+            <p class="text-center mt-5">
+                Sudah punya akun?
+                <button onclick="switchToLogin()" class="text-amber-700 font-bold">Login</button>
+            </p>
+
+            <button onclick="closeRegister()" class="w-full mt-3 border py-2.5 rounded-lg">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        let produk = JSON.parse(localStorage.getItem("freshfoodProduk")) || [
+            { id: 1, nama: "Healthy Salad", jumlah: 10, harga: 45000, kategori: "Salad", gambar: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c" },
+            { id: 2, nama: "Chicken Bowl", jumlah: 10, harga: 65000, kategori: "Makanan", gambar: "https://images.unsplash.com/photo-1547592180-85f173990554" },
+            { id: 3, nama: "Fruit Bowl", jumlah: 15, harga: 35000, kategori: "Buah", gambar: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea" },
+            { id: 4, nama: "Grilled Salmon Salad", jumlah: 8, harga: 75000, kategori: "Salad", gambar: "https://images.unsplash.com/photo-1467003909585-2f8a72700288" },
+            { id: 5, nama: "Healthy Juice", jumlah: 20, harga: 25000, kategori: "Minuman", gambar: "https://images.unsplash.com/photo-1610970881699-44a5587cabec" },
+            { id: 6, nama: "Fruit Dessert", jumlah: 12, harga: 35000, kategori: "Dessert", gambar: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e" }
+        ];
+
+        let kategori = JSON.parse(localStorage.getItem("freshfoodKategori")) || [
+            { id: 1, nama: "Kebutuhan Dapur", deskripsi: "Berbagai kebutuhan dapur sehari-hari." },
+            { id: 2, nama: "Kebutuhan Ibu dan Anak", deskripsi: "Produk kebutuhan ibu dan anak." },
+            { id: 3, nama: "Makanan Ringan", deskripsi: "Makanan ringan dan camilan." },
+            { id: 4, nama: "Salad", deskripsi: "Aneka salad sehat dan segar." },
+            { id: 5, nama: "Minuman", deskripsi: "Minuman sehat dan menyegarkan." },
+            { id: 6, nama: "Makanan", deskripsi: "Berbagai makanan sehat." },
+            { id: 7, nama: "Buah", deskripsi: "Buah segar dan berkualitas." },
+            { id: 8, nama: "Dessert", deskripsi: "Dessert sehat dan lezat." }
+        ];
+
+        let pengguna = JSON.parse(localStorage.getItem("freshfoodPengguna")) || [
+            { id: 1, nama: "Admin FreshFood", email: "admin@gmail.com", role: "Admin" }
+        ];
+
+        let akun = JSON.parse(localStorage.getItem("freshfoodAkun")) || [
+            { id: 1, nama: "Admin FreshFood", email: "admin@gmail.com", password: "admin12345", role: "Admin" }
+        ];
+
+        let transaksi = JSON.parse(localStorage.getItem("freshfoodTransaksi")) || [];
+
+        let profil = JSON.parse(localStorage.getItem("freshfoodProfil")) || {
+            nama: "Admin FreshFood", email: "admin@gmail.com", hp: "", alamat: "", password: "admin12345"
+        };
+
+        function simpanSemuaData() {
+            localStorage.setItem("freshfoodProduk", JSON.stringify(produk));
+            localStorage.setItem("freshfoodKategori", JSON.stringify(kategori));
+            localStorage.setItem("freshfoodPengguna", JSON.stringify(pengguna));
+            localStorage.setItem("freshfoodAkun", JSON.stringify(akun));
+            localStorage.setItem("freshfoodTransaksi", JSON.stringify(transaksi));
+            localStorage.setItem("freshfoodProfil", JSON.stringify(profil));
+        }
+
+        function sudahLogin() { return localStorage.getItem("freshfoodLogin") === "true" }
+        function roleSekarang() { return localStorage.getItem("freshfoodRole") || "" }
+        function isAdmin() { return roleSekarang() === "Admin" }
+
+        function showLogin() {
+            let m = document.getElementById("loginModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeLogin() {
+            let m = document.getElementById("loginModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function login(e) {
+            e.preventDefault();
+
+            let email = document.getElementById("loginEmail").value.trim(),
+                password = document.getElementById("loginPassword").value,
+                error = document.getElementById("loginError");
+
+            error.innerText = "";
+
+            if (password.length < 6) {
+                error.innerText = "Password minimal 6 karakter.";
+                return;
+            }
+
+            let user = akun.find(x => x.email.toLowerCase() === email.toLowerCase() && x.password === password);
+
+            if (!user) {
+                error.innerText = "Email atau password salah.";
+                return;
+            }
+
+            profil.nama = user.nama;
+            profil.email = user.email;
+            profil.password = user.password;
+
+            localStorage.setItem("freshfoodLogin", "true");
+            localStorage.setItem("freshfoodRole", user.role);
+            localStorage.setItem("freshfoodUserId", user.id);
+
+            simpanSemuaData();
+            closeLogin();
+            updateHeader();
+            aturHakAkses();
+            updateStatistik();
+
+            alert("Login berhasil sebagai " + user.role + "!");
+            dashboardMenu("dashboard");
+        }
+
+        function showRegister() {
+            let m = document.getElementById("registerModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeRegister() {
+            let m = document.getElementById("registerModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function switchToRegister() {
+            closeLogin();
+            showRegister();
+        }
+
+        function switchToLogin() {
+            closeRegister();
+            showLogin();
+        }
+
+        function register(e) {
+            e.preventDefault();
+
+            let nama = document.getElementById("registerName").value.trim(),
+                email = document.getElementById("registerEmail").value.trim(),
+                birthDate = document.getElementById("birthDate").value.trim(),
+                alamat = document.getElementById("registerAddress").value.trim(),
+                password = document.getElementById("registerPassword").value,
+                confirmPassword = document.getElementById("confirmPassword").value,
+                error = document.getElementById("registerError");
+
+            error.innerText = "";
+
+            if (!email.includes("@") || !email.includes(".")) {
+                error.innerText = "Masukkan email yang valid.";
+                return;
+            }
+
+            if (password.length < 6) {
+                error.innerText = "Password minimal 6 karakter.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                error.innerText = "Konfirmasi password tidak sama.";
+                return;
+            }
+
+            if (akun.some(x => x.email.toLowerCase() === email.toLowerCase())) {
+                error.innerText = "Email tersebut sudah terdaftar.";
+                return;
+            }
+
+            let id = Date.now();
+
+            akun.push({
+                id,
+                nama,
+                email,
+                birthDate,
+                alamat,
+                password,
+                role: "Customer"
+            });
+
+            pengguna.push({
+                id,
+                nama,
+                email,
+                role: "Customer"
+            });
+
+            simpanSemuaData();
+            closeRegister();
+
+            alert("Register berhasil! Silakan Login.");
+            showLogin();
+        }
+
+        function logout() {
+            if (!confirm("Apakah Anda yakin ingin logout?")) return;
+
+            localStorage.removeItem("freshfoodLogin");
+            localStorage.removeItem("freshfoodRole");
+            localStorage.removeItem("freshfoodUserId");
+
+            let h = document.getElementById("userHeader");
+            h.classList.add("hidden");
+            h.classList.remove("flex");
+
+            document.getElementById("authButtons").classList.remove("hidden");
+
+            aturHakAkses();
+
+            alert("Anda berhasil logout.");
+            showLogin();
+        }
+
+        function updateHeader() {
+            if (localStorage.getItem("freshfoodLogin") === "true") {
+                document.getElementById("authButtons").classList.add("hidden");
+
+                let h = document.getElementById("userHeader");
+                h.classList.remove("hidden");
+                h.classList.add("flex");
+
+                document.getElementById("headerNama").innerText = "Hai, " + profil.nama + "!";
+                document.getElementById("headerRole").innerText = roleSekarang();
+            }
+        }
+
+        function aturHakAkses() {
+            let admin = isAdmin();
+
+            document.querySelectorAll(".admin-only").forEach(x => {
+                x.classList.toggle("hidden", !admin);
+            });
+
+            if (!admin) {
+                [
+                    "kategoriContent",
+                    "tambahKategoriContent",
+                    "transaksiContent",
+                    "penggunaContent",
+                    "editPenggunaContent",
+                    "laporanContent"
+                ].forEach(id => {
+                    let x = document.getElementById(id);
+                    if (x) x.classList.remove("active");
+                });
+            }
+
+            tampilkanProduk();
+        }
+
+        function dashboardMenu(menu) {
+            if (!sudahLogin()) {
+                showLogin();
+                return;
+            }
+
+            let adminMenu = [
+                "kategori",
+                "tambahKategori",
+                "transaksi",
+                "pengguna",
+                "editPengguna",
+                "laporan"
+            ];
+
+            if (adminMenu.includes(menu) && !isAdmin()) {
+                alert("Menu ini hanya dapat diakses oleh Admin.");
+                return;
+            }
+
+            document.querySelectorAll(".dashboard-section").forEach(x => {
+                x.classList.remove("active");
+            });
+
+            document.querySelectorAll(".dashboard-menu").forEach(x => {
+                x.classList.remove("menu-active");
+            });
+
+            let content = document.getElementById(menu + "Content"),
+                button = document.getElementById("menu" + menu.charAt(0).toUpperCase() + menu.slice(1));
+
+            if (content) content.classList.add("active");
+            if (button) button.classList.add("menu-active");
+
+            if (menu === "dashboard") updateStatistik();
+            if (menu === "produk") tampilkanProduk();
+            if (menu === "kategori") tampilkanKategori();
+            if (menu === "tambahProduk") siapkanFormProduk();
+            if (menu === "tambahKategori") siapkanFormKategori();
+            if (menu === "transaksi") tampilkanTransaksi();
+            if (menu === "profil") tampilkanProfil();
+            if (menu === "pengguna") tampilkanPengguna();
+            if (menu === "laporan") tampilkanLaporan();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function tampilkanProduk() {
+            let c = document.getElementById("produkAdmin");
+            c.innerHTML = "";
+
+            if (!produk.length) {
+                c.innerHTML = '<div class="col-span-full bg-white rounded-xl p-10 text-center"><p class="text-gray-500">Belum ada produk.</p></div>';
+                return;
+            }
+
+            produk.forEach(item => {
+                let harga = Number(item.harga).toLocaleString("id-ID"),
+                    habis = Number(item.jumlah) <= 0,
+                    aksi = isAdmin() ? `
+
+<div class="flex gap-3 mt-4">
+<button onclick="editProduk(${item.id})" class="flex-1 bg-blue-100 text-blue-700 py-2 rounded-lg font-bold">Edit</button>
+<button onclick="hapusProduk(${item.id})" class="flex-1 bg-red-100 text-red-700 py-2 rounded-lg font-bold">Hapus</button>
+</div>`:
+
+                        `<button onclick="beliProduk(${item.id})" ${habis ? "disabled" : ""} class="w-full mt-4 py-3 bg-amber-700 hover:bg-amber-800 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-bold">${habis ? "Stok Habis" : "🛒 Beli Sekarang"}</button>`;
+
+                c.innerHTML += `
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+<img src="${item.gambar}" alt="${item.nama}" class="w-full h-48 object-cover">
+
+<div class="p-5">
+<span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full">${item.kategori}</span>
+
+<h2 class="text-xl font-bold mt-3">${item.nama}</h2>
+
+<p class="text-red-600 font-bold text-xl mt-2">Rp${harga}</p>
+
+<p class="text-gray-500 mt-1">Stock: ${item.jumlah}</p>
+
+${aksi}
+</div>
+</div>`;
+            });
+        }
+
+        function beliProduk(id) {
+            if (!sudahLogin()) {
+                alert("Silakan Login terlebih dahulu.");
+                showLogin();
+                return;
+            }
+
+            if (isAdmin()) {
+                alert("Admin tidak melakukan pembelian. Silakan login menggunakan akun Customer.");
+                return;
+            }
+
+            let item = produk.find(x => x.id === id);
+
+            if (!item) return;
+
+            if (item.jumlah <= 0) {
+                alert("Stok produk sudah habis.");
+                return;
+            }
+
+            if (!confirm("Beli " + item.nama + " seharga Rp" + Number(item.harga).toLocaleString("id-ID") + "?")) return;
+
+            item.jumlah = Number(item.jumlah) - 1;
+
+            transaksi.push({
+                id: Date.now(),
+                tanggal: new Date().toLocaleString("id-ID"),
+                customer: profil.nama,
+                email: profil.email,
+                produk: item.nama,
+                harga: Number(item.harga),
+                jumlah: 1,
+                total: Number(item.harga)
+            });
+
+            simpanSemuaData();
+            tampilkanProduk();
+            updateStatistik();
+
+            alert("Pembelian berhasil! " + item.nama + " berhasil dibeli.");
+        }
+
+        function siapkanFormProduk() {
+            document.getElementById("judulProdukForm").innerText = "Tambah Produk";
+            document.getElementById("editProdukId").value = "";
+            document.getElementById("namaProduk").value = "";
+            document.getElementById("jumlahProduk").value = "";
+            document.getElementById("hargaProduk").value = "";
+            document.getElementById("gambarProduk").value = "";
+            isiSelectKategori();
+        }
+
+        function isiSelectKategori() {
+            let s = document.getElementById("kategoriProduk");
+
+            s.innerHTML = '<option value="">Pilih Kategori</option>';
+
+            kategori.forEach(x => {
+                s.innerHTML += `<option value="${x.nama}">${x.nama}</option>`;
+            });
+        }
+
+        function editProduk(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengedit produk.");
+                return;
+            }
+
+            let item = produk.find(x => x.id === id);
+
+            if (!item) return;
+
+            dashboardMenu("tambahProduk");
+
+            document.getElementById("judulProdukForm").innerText = "Edit Produk";
+            document.getElementById("editProdukId").value = item.id;
+            document.getElementById("namaProduk").value = item.nama;
+            document.getElementById("jumlahProduk").value = item.jumlah;
+            document.getElementById("hargaProduk").value = item.harga;
+            document.getElementById("kategoriProduk").value = item.kategori;
+            document.getElementById("gambarProduk").value = item.gambar;
+        }
+
+        function simpanProduk(e) {
+            e.preventDefault();
+
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengelola produk.");
+                return;
+            }
+
+            let id = document.getElementById("editProdukId").value,
+                nama = document.getElementById("namaProduk").value.trim(),
+                jumlah = Number(document.getElementById("jumlahProduk").value),
+                harga = Number(document.getElementById("hargaProduk").value),
+                kategoriNama = document.getElementById("kategoriProduk").value,
+                gambar = document.getElementById("gambarProduk").value.trim();
+
+            if (id) {
+                let i = produk.findIndex(x => x.id === Number(id));
+
+                if (i !== -1) {
+                    produk[i] = {
+                        id: Number(id),
+                        nama,
+                        jumlah,
+                        harga,
+                        kategori: kategoriNama,
+                        gambar
+                    };
+                }
+
+                alert("Produk berhasil diperbarui!");
+            } else {
+                produk.push({
+                    id: Date.now(),
+                    nama,
+                    jumlah,
+                    harga,
+                    kategori: kategoriNama,
+                    gambar
+                });
+
+                alert("Produk berhasil ditambahkan!");
+            }
+
+            simpanSemuaData();
+            dashboardMenu("produk");
+        }
+
+        function hapusProduk(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat menghapus produk.");
+                return;
+            }
+
+            let item = produk.find(x => x.id === id);
+
+            if (!item) return;
+
+            if (!confirm("Hapus produk " + item.nama + "?")) return;
+
+            produk = produk.filter(x => x.id !== id);
+
+            simpanSemuaData();
+            tampilkanProduk();
+            updateStatistik();
+
+            alert("Produk berhasil dihapus.");
+        }
+
+        function tampilkanKategori() {
+            let table = document.getElementById("kategoriTable");
+
+            table.innerHTML = "";
+
+            kategori.forEach((item, i) => {
+                table.innerHTML += `
+
+<tr class="border-b hover:bg-amber-50">
+<td class="p-3">${i + 1}</td>
+<td class="p-3 font-semibold">${item.nama}</td>
+<td class="p-3">${item.deskripsi}</td>
+<td class="p-3">
+<button onclick="editKategori(${item.id})" class="text-blue-600 font-semibold mr-3">Edit</button>
+<button onclick="hapusKategori(${item.id})" class="text-red-600 font-semibold">Hapus</button>
+</td>
+</tr>`;
+            });
+        }
+
+        function siapkanFormKategori() {
+            document.getElementById("judulKategoriForm").innerText = "Tambah Kategori";
+            document.getElementById("editKategoriId").value = "";
+            document.getElementById("namaKategori").value = "";
+            document.getElementById("deskripsiKategori").value = "";
+        }
+
+        function editKategori(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengedit kategori.");
+                return;
+            }
+
+            let item = kategori.find(x => x.id === id);
+
+            if (!item) return;
+
+            dashboardMenu("tambahKategori");
+
+            document.getElementById("judulKategoriForm").innerText = "Edit Kategori";
+            document.getElementById("editKategoriId").value = item.id;
+            document.getElementById("namaKategori").value = item.nama;
+            document.getElementById("deskripsiKategori").value = item.deskripsi;
+        }
+
+        function simpanKategori(e) {
+            e.preventDefault();
+
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengelola kategori.");
+                return;
+            }
+
+            let id = document.getElementById("editKategoriId").value,
+                nama = document.getElementById("namaKategori").value.trim(),
+                deskripsi = document.getElementById("deskripsiKategori").value.trim();
+
+            if (id) {
+                let i = kategori.findIndex(x => x.id === Number(id));
+
+                if (i !== -1) {
+                    kategori[i].nama = nama;
+                    kategori[i].deskripsi = deskripsi;
+                }
+
+                alert("Kategori berhasil diperbarui!");
+            } else {
+
+                if (kategori.some(x => x.nama.toLowerCase() === nama.toLowerCase())) {
+                    alert("Kategori tersebut sudah ada.");
+                    return;
+                }
+
+                kategori.push({
+                    id: Date.now(),
+                    nama,
+                    deskripsi
+                });
+
+                alert("Kategori berhasil ditambahkan!");
+            }
+
+            simpanSemuaData();
+            dashboardMenu("kategori");
+        }
+
+        function hapusKategori(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat menghapus kategori.");
+                return;
+            }
+
+            let item = kategori.find(x => x.id === id);
+
+            if (!item) return;
+
+            if (produk.some(x => x.kategori === item.nama)) {
+                alert("Kategori tidak dapat dihapus karena masih digunakan oleh produk.");
+                return;
+            }
+
+            if (!confirm("Hapus kategori " + item.nama + "?")) return;
+
+            kategori = kategori.filter(x => x.id !== id);
+
+            simpanSemuaData();
+            tampilkanKategori();
+            updateStatistik();
+
+            alert("Kategori berhasil dihapus.");
+        }
+
+        function tampilkanTransaksi() {
+            let table = document.getElementById("transaksiTable");
+
+            table.innerHTML = "";
+
+            if (!transaksi.length) {
+                table.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-500">Belum ada transaksi.</td></tr>';
+                return;
+            }
+
+            transaksi.forEach((item, i) => {
+                table.innerHTML += `
+
+<tr class="border-b hover:bg-amber-50">
+<td class="p-3">${i + 1}</td>
+<td class="p-3">${item.tanggal}</td>
+<td class="p-3 font-semibold">${item.customer}</td>
+<td class="p-3">${item.produk}</td>
+<td class="p-3">Rp${Number(item.harga).toLocaleString("id-ID")}</td>
+<td class="p-3">${item.jumlah}</td>
+<td class="p-3 font-bold text-green-700">Rp${Number(item.total).toLocaleString("id-ID")}</td>
+</tr>`;
+            });
+        }
+
+        function tampilkanProfil() {
+            document.getElementById("profilNama").value = profil.nama || "";
+            document.getElementById("profilEmail").value = profil.email || "";
+            document.getElementById("profilHp").value = profil.hp || "";
+            document.getElementById("profilAlamat").value = profil.alamat || "";
+            document.getElementById("profilPassword").value = "";
+        }
+
+        function simpanProfil(e) {
+            e.preventDefault();
+
+            profil.nama = document.getElementById("profilNama").value.trim();
+            profil.email = document.getElementById("profilEmail").value.trim();
+            profil.hp = document.getElementById("profilHp").value.trim();
+            profil.alamat = document.getElementById("profilAlamat").value.trim();
+
+            let password = document.getElementById("profilPassword").value;
+
+            if (password) {
+                if (password.length < 6) {
+                    alert("Password minimal 6 karakter.");
+                    return;
+                }
+
+                profil.password = password;
+            }
+
+            let id = Number(localStorage.getItem("freshfoodUserId")),
+                akunUser = akun.find(x => x.id === id),
+                penggunaUser = pengguna.find(x => x.id === id);
+
+            if (akunUser) {
+                akunUser.nama = profil.nama;
+                akunUser.email = profil.email;
+                akunUser.alamat = profil.alamat;
+
+                if (password) akunUser.password = password;
+            }
+
+            if (penggunaUser) {
+                penggunaUser.nama = profil.nama;
+                penggunaUser.email = profil.email;
+            }
+
+            simpanSemuaData();
+            updateHeader();
+
+            alert("Profil berhasil disimpan!");
+        }
+
+        function tampilkanPengguna() {
+            let table = document.getElementById("penggunaTable");
+
+            table.innerHTML = "";
+
+            pengguna.forEach((item, i) => {
+                let warna = item.role === "Admin" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700";
+
+                table.innerHTML += `
+
+<tr class="border-b hover:bg-gray-50">
+<td class="p-3">${i + 1}</td>
+<td class="p-3 font-semibold">${item.nama}</td>
+<td class="p-3">${item.email}</td>
+<td class="p-3">
+<span class="${warna} px-3 py-1 rounded-full text-xs font-bold">${item.role}</span>
+</td>
+<td class="p-3">
+<button onclick="editPengguna(${item.id})" class="text-blue-600 font-semibold mr-3">Edit</button>
+<button onclick="hapusPengguna(${item.id})" class="text-red-600 font-semibold">Hapus</button>
+</td>
+</tr>`;
+            });
+        }
+
+        function editPengguna(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengedit pengguna.");
+                return;
+            }
+
+            let user = pengguna.find(x => x.id === id),
+                akunUser = akun.find(x => x.id === id);
+
+            if (!user || !akunUser) return;
+
+            dashboardMenu("editPengguna");
+
+            document.getElementById("editPenggunaId").value = id;
+            document.getElementById("editPenggunaNama").value = user.nama;
+            document.getElementById("editPenggunaEmail").value = user.email;
+            document.getElementById("editPenggunaRole").value = user.role;
+            document.getElementById("editPenggunaPassword").value = "";
+        }
+
+        function simpanPengguna(e) {
+            e.preventDefault();
+
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat mengelola pengguna.");
+                return;
+            }
+
+            let id = Number(document.getElementById("editPenggunaId").value),
+                nama = document.getElementById("editPenggunaNama").value.trim(),
+                email = document.getElementById("editPenggunaEmail").value.trim(),
+                role = document.getElementById("editPenggunaRole").value,
+                password = document.getElementById("editPenggunaPassword").value,
+                user = pengguna.find(x => x.id === id),
+                akunUser = akun.find(x => x.id === id);
+
+            if (!user || !akunUser) return;
+
+            user.nama = nama;
+            user.email = email;
+            user.role = role;
+
+            akunUser.nama = nama;
+            akunUser.email = email;
+            akunUser.role = role;
+
+            if (password) {
+                if (password.length < 6) {
+                    alert("Password minimal 6 karakter.");
+                    return;
+                }
+
+                akunUser.password = password;
+            }
+
+            simpanSemuaData();
+
+            alert("Data pengguna berhasil diperbarui!");
+
+            dashboardMenu("pengguna");
+        }
+
+        function hapusPengguna(id) {
+            if (!isAdmin()) {
+                alert("Hanya Admin yang dapat menghapus pengguna.");
+                return;
+            }
+
+            let user = pengguna.find(x => x.id === id);
+
+            if (!user) return;
+
+            if (user.role === "Admin" && pengguna.filter(x => x.role === "Admin").length <= 1) {
+                alert("Admin terakhir tidak dapat dihapus.");
+                return;
+            }
+
+            if (!confirm("Hapus pengguna " + user.nama + "?")) return;
+
+            pengguna = pengguna.filter(x => x.id !== id);
+            akun = akun.filter(x => x.id !== id);
+
+            simpanSemuaData();
+            tampilkanPengguna();
+            updateStatistik();
+
+            alert("Pengguna berhasil dihapus.");
+        }
+
+        function tampilkanLaporan() {
+            let totalTransaksi = transaksi.length,
+                totalProduk = transaksi.reduce((t, x) => t + Number(x.jumlah), 0),
+                totalPendapatan = transaksi.reduce((t, x) => t + Number(x.total), 0);
+
+            document.getElementById("laporanTransaksi").innerText = totalTransaksi;
+            document.getElementById("laporanProduk").innerText = totalProduk;
+            document.getElementById("laporanPendapatan").innerText = "Rp" + totalPendapatan.toLocaleString("id-ID");
+
+            tampilkanStock();
+        }
+
+        function tampilkanStock() {
+            let table = document.getElementById("stockTable");
+
+            table.innerHTML = "";
+
+            produk.forEach((item, i) => {
+                let status = item.jumlah === 0 ? "Habis" : item.jumlah <= 5 ? "Hampir Habis" : "Tersedia",
+                    statusClass = item.jumlah === 0 ? "text-red-600" : item.jumlah <= 5 ? "text-orange-600" : "text-green-600";
+
+                table.innerHTML += `
+
+<tr class="border-b">
+<td class="p-3">${i + 1}</td>
+<td class="p-3 font-semibold">${item.nama}</td>
+<td class="p-3">${item.kategori}</td>
+<td class="p-3 font-bold">${item.jumlah}</td>
+<td class="p-3 font-semibold ${statusClass}">${status}</td>
+</tr>`;
+            });
+        }
+
+        function updateStatistik() {
+            document.getElementById("statProduk").innerText = produk.length;
+            document.getElementById("statKategori").innerText = kategori.length;
+            document.getElementById("statPengguna").innerText = pengguna.length;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateStatistik();
+            updateHeader();
+            aturHakAkses();
+
+            if (!sudahLogin()) setTimeout(showLogin, 300);
+            else dashboardMenu("dashboard");
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tambah Peminjaman</title>
+<link href="./src/output.css" rel="stylesheet">
+</head>
+<body>
+
+<main class="min-h-screen bg-gray-100 p-6">
+
+<header class="mb-4">
+    <h2 class="text-2xl font-bold text-grey-800">Tambah Peminjaman</h2>
+</header>
+
+<section class="rounded-lg bg-white p-6 shadow">
+
+<form id="formPinjam">
+
+    <label class="font-semibold block mb-2">Nama Peminjam</label>
+    <input type="text" id="nama_peminjam" required class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Pilih Alat</label>
+    <select id="nama_alat" required class="w-full border rounded-lg">
+      <option value="">Pilih Alat</option>
+        <option>Memuat alat...</option>
+    </select>
+
+    <label class="font-semibold block mb-2">Kelas</label>
+    <input type="text" id="kelas" required class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Tanggal Pinjam</label>
+    <input type="date" id="tanggal_pinjam" required class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Tanggal Kembali</label>
+    <input type="date" id="tanggal_kembali" class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Jumlah</label>
+    <input type="number" id="jumlah" min="1" required class="w-full border rounded-lg">
+
+    <label class="font-semibold block mb-2">Status</label>
+     <select id="status" required class="w-full border rounded-lg">
+        <option value="">Pilih Status</option>
+        <option value="Dipinjam">Dipinjam</option>
+        <option value="Dikembalikan">Dikembalikan</option>
+        <option value="Terlambat">Terlambat</option>
+     </select>
+     
+    
+     <div class="mt-5">
+    <button type="submit" class="rounded-lg bg-red-900 px-4 py-2 text-white
+                hover:bg-red-700">Simpan</button>
+    <a href="peminjaman.html" class="rounded-lg bg-red-900 px-4 py-2 text-white
+                hover:bg-red-700">Batal</a>
+     </div>
+
+</form>
+
+</section>
+</main>
+
+<script>
+const API = "http://localhost:3000/api";
+
+async function loadAlat() {
+    try {
+        const response = await fetch(`${API}/alat`);
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil data alat");
+        }
+
+        const alat = await response.json();
+
+        const pilihan = document.getElementById("nama_alat");
+
+        pilihan.innerHTML =
+            '<option value="">Pilih Alat</option>' +
+            alat.filter(a => Number(a.stok) > 0)
+                .map(a => `
+                    <option value="${a.id_alat}">
+                        ${a.nama_alat} (Stok: ${a.stok})
+                    </option>
+                `).join("");
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+document.getElementById("formPinjam").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        nama_peminjam: document.getElementById("nama_peminjam").value.trim(),
+        id_alat: Number(document.getElementById("nama_alat").value),
+        kelas: document.getElementById("kelas").value.trim(),
+        jumlah: Number(document.getElementById("jumlah").value),
+        tanggal_pinjam: document.getElementById("tanggal_pinjam").value,
+        tanggal_kembali: document.getElementById("tanggal_kembali").value || null,
+        status: "Dipinjam"
+    };
+
+if (
+    data.tanggal_kembali &&
+    data.tanggal_kembali < data.tanggal_pinjam
+) {
+    alert("Tanggal kembali tidak boleh sebelum tanggal pinjam!");
+    return;
+}
+
+    if (!data.id_alat) {
+        alert("Silakan pilih alat!");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API}/peminjaman`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const hasil = await response.json();
+
+        if (!response.ok) {
+            throw new Error(hasil.message || "Gagal menyimpan peminjaman");
+        }
+
+        alert("Peminjaman berhasil disimpan!");
+
+        location.href = "peminjaman.html";
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+});
+
+loadAlat();
+</script>
+
+</body>
+</html>

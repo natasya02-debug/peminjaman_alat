@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Kategori</title>
+<link href="./src/output.css" rel="stylesheet">
+
+</head>
+<body>
+<header class="bg-red-900 text-white p-5 shadow-lg">
+    <h2 class="text-4xl font-bold text-grey-800">Peminjaman Alat</h2>
+</header>
+
+<nav class="sidebar">
+       
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataAlat.html">Alat</a>
+        <a class="active rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="dataKategori.html">Kategori</a>
+        <a class="rounded-lg bg-red-800 px-4 py-2 text-white"
+             href="peminjaman.html">Peminjaman</a>
+    </nav>
+
+<main class="min-h-screen bg-gray-100 p-6">
+
+<section class="rounded-lg bg-white p-6 shadow">
+
+    <h1 class="text-xl font-bold mb-4">Daftar Kategori</h1>
+
+    <div class="bg-white rounded-xl shadow overflow-x-auto">
+    <table class="w-full text-left">
+        <thead class="bg-grey-300">
+            <tr>
+                <th>No</th>
+                <th>Nama Kategori</th>
+                <th>Deskripsi</th>
+               
+            </tr>
+        </thead>
+        <tbody id="kategori_alat-list" class="divide-y divide-gray-200">
+            <tr>
+                <td colspan="4" class="py-4 px-6 text-center text-gray-500">Memuat data kategori...</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+
+</section>
+</main>
+
+<script>
+let kategori_alat = [];
+
+   async function reload_kategori() {
+            kategori_alat = await (await fetch("http://localhost:3000/api/kategori_alat")).json();
+        }
+
+        async function tampil() {
+            await reload_kategori()
+
+            document.getElementById("kategori_alat-list").innerHTML =
+                kategori_alat.map((kategori, i) => `
+        <tr>
+            <td>${i + 1}</td> 
+            <td>${kategori.nama_kategori}</td>
+            <td>${kategori.deskripsi}</td>
+        
+        </tr>
+    `).join("");
+}
+tampil();
+
+document.getElementById("formKategori_alat").onsubmit = function(e) {
+    e.preventDefault();
+
+    let id = document.getElementById("editId").value;
+    let nama_kategori = document.getElementById("nama_kategori").value;
+    let deskripsi = document.getElementById("deskripsi").value;
+
+    if (id === "") {
+        kategori_alat.push({nama_kategori, deskripsi});
+    } else {
+        kategori_alat[id] = {nama_kategori, deskripsi};
+    }
+
+    localStorage.setItem("kategori_alat", JSON.stringify(kategori_alat));
+
+    this.reset();
+    document.getElementById("editId").value = "";
+    tampil();
+};
+
+function edit(i) {  
+    document.getElementById("editId").value = i;
+    document.getElementById("nama_kategori").value = kategori_alat[i].nama_kategori;
+    document.getElementById("deskripsi").value = kategori_alat[i].deskripsi;
+}
+
+function hapus(i) {
+    if (!confirm("Hapus kategori?")) return;
+
+    kategori_alat.splice(i, 1);
+    localStorage.setItem("kategori_alat", JSON.stringify(kategori_alat));
+    tampil();
+}
+
+tampil();
+
+</script>
+
+</body>
+</html>
